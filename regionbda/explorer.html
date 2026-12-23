@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RegionBDA · Training paths</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f1f5f7;color:#10283b;font:17px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:1100px;margin:auto;padding:5vh 3vw}
+header{font-size:14px;letter-spacing:.09em;font-weight:750;color:#006451;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.045em;line-height:1.15;margin:16px 0}
+p{max-width:80ch}article p{font-size:15px;font-variant-numeric:tabular-nums}
+nav{display:flex;align-items:center;gap:16px;margin:24px 0 16px;font-weight:650}
+input{flex:1;min-width:40px;accent-color:#007761}output{font-variant-numeric:tabular-nums}
+button{background:white;border:1px solid #b9c8d1;border-radius:8px;color:#10283b;font:inherit;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+svg{display:block;height:auto;width:100%;min-width:700px}article{overflow:auto}
+footer{font-size:15px;border-top:1px solid #becbd1;margin-top:20px;color:#38536a}
+@media(max-width:650px){nav{gap:6px;font-size:14px}button{padding:6px}body{font-size:16px}}
+</style>
+<main>
+<header>RegionBDA &nbsp; / &nbsp; BERT-Mini &nbsp; / &nbsp; ScoNe-NLI</header>
+<h1>How should we spend nine teaching points?</h1>
+<p>Each column samples one blend of two input embeddings. Orange bars mark places where quantizing the student changes its prediction. Compare the two rows of diamonds to see where each method asks the teacher for guidance.</p>
+<nav aria-label="Training path selector">
+<button id="prev">Previous</button>
+<label for="rank">Rank <output id="value">1 / MAX_RANK</output></label>
+<input type="range" min="1" max="MAX_RANK" value="1" id="rank">
+<button id="next">Next</button>
+</nav>
+<!-- frames -->
+<footer><p><strong>Reading the traces.</strong> The slider orders the selected training paths by decreasing disagreement. The two end columns carry half weight. Focused KD keeps three coverage points and favors disagreement and nearby transitions. The grid contains no ground-truth labels for intermediate points.</p>
+<p>These are pre-recovery FP32 and per-channel INT8 traces. A mismatch tells us the prediction changed. It does not tell us which prediction is correct.</p></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const rank = byId('rank');
+function show(n) {
+  rank.value = n;
+  const k = Number(rank.value);
+  byId('value').textContent = k + ' / ' + rank.max;
+  document.querySelectorAll('article').forEach((el, i) => el.hidden = i + 1 !== k);
+  byId('prev').disabled = k === 1;
+  byId('next').disabled = k === Number(rank.max);
+}
+rank.oninput = () => show(rank.value);
+byId('prev').onclick = () => show(Number(rank.value) - 1);
+byId('next').onclick = () => show(Number(rank.value) + 1);
+show(1);
+</script>
+</html>
