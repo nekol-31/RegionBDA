@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.ipynb_checkpoints/
+.env
+*.onnx
+*.safetensors
+*.pt
+/paths.html
